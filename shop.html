@@ -528,6 +528,11 @@ src="https://www.facebook.com/tr?id=1599665244995751&ev=PageView&noscript=1"
       api("merch_settings?select=store_open,shipping_flat,free_shipping_over,announcement&id=eq.1").catch(function () { return []; })
     ]).then(function (res) {
       products = res[0] || [];
+      // Images stored with this site use absolute traintoperform.fit links (Stripe needs
+      // those). On a preview or local copy, load them from this host instead.
+      if (!/(^|\.)traintoperform\.fit$/.test(location.hostname)) products.forEach(function (p) {
+        p.images = (p.images || []).map(function (u) { return u.replace(/^https:\/\/(www\.)?traintoperform\.fit\//, "/"); });
+      });
       byId = {}; products.forEach(function (p) { byId[p.id] = p; });
       if (res[1] && res[1][0]) settings = res[1][0];
       if (settings.announcement) { $("shop-banner").textContent = settings.announcement; $("shop-banner").hidden = false; }
